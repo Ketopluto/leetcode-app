@@ -695,7 +695,7 @@ td.strong {
 }
 
 /* ==========================================================================
-   Skeleton loading - replaces the old full-screen spinner takeover
+   Skeleton loading
    ========================================================================== */
 .skeleton {
   background: linear-gradient(90deg, var(--surface-sunken) 25%, #e9ecf1 37%, var(--surface-sunken) 63%);

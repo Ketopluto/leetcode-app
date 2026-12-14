@@ -19,17 +19,13 @@ from dataclasses import dataclass, field
 # -----------------------
 CACHE_TTL = 300            # seconds each student's stats are cached in memory
 # Concurrent connections *to a single upstream host* (aiohttp limit_per_host).
-# Lowered from 30: that many simultaneous connections to one free-tier
-# community mirror during a cold-cache full-roster fetch is aggressive for
-# a shared third-party service, even though the fallback chain means it's
-# rarely sustained. 10 still fetches a few hundred students in seconds.
+# Kept modest because the mirrors are free-tier community services; 10 still
+# fetches a few hundred students in seconds on a cold cache.
 CONCURRENCY = 10
-TIMEOUT_SECONDS = 10       # increased from 5 for reliability
-# Retry attempts per API source. With 4 fallback sources and a circuit
-# breaker already providing resilience, 3 retries meant a single degraded
-# source could stall a fetch for ~30s before failing over (worst case ~120s
-# across all 4 sources). 2 keeps one retry for transient blips while roughly
-# halving that worst-case wait.
+TIMEOUT_SECONDS = 10       # per-request timeout
+# Retry attempts per API source. The fallback chain and circuit breaker
+# already handle sustained failures, so this only needs to absorb transient
+# blips; more retries let one degraded source stall a fetch before failover.
 MAX_RETRIES = 2
 CIRCUIT_BREAKER_THRESHOLD = 5   # failures before circuit opens
 CIRCUIT_BREAKER_TIMEOUT = 300   # seconds to wait before retrying failed API
@@ -471,9 +467,7 @@ async def fetch_student_detailed_stats(
     Full detail-page fetch: reliable solved counts via the same 4-source
     fallback + circuit breaker chain used by the leaderboard, plus
     best-effort ranking/reputation/acceptance-rate/recent-submissions from
-    the alfa mirrors (the only sources that expose them). Previously the
-    profile page hit alfa-vercel directly with no fallback, so a single
-    degraded mirror took every profile view down with it.
+    the alfa mirrors (the only sources that expose them).
     """
     username = (username or "").strip()
     if not username or username.lower() == "higher studies":

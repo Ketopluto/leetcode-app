@@ -7,10 +7,10 @@ bind = "0.0.0.0:10000"
 # traffic by worker count instead of coalescing it.
 workers = 1
 worker_class = "uvicorn.workers.UvicornWorker"
-worker_connections = 20  # Further reduced
+worker_connections = 20
 timeout = 900  # 15 minutes for large student lists
 keepalive = 5
-max_requests = 25  # Restart worker more frequently
+max_requests = 25  # Recycle the worker after this many requests
 max_requests_jitter = 5
 graceful_timeout = 120
 worker_tmp_dir = '/dev/shm'  # Use shared memory for worker files (faster on Render)

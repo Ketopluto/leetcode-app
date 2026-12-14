@@ -213,8 +213,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Changing the year applies immediately - the submit handler stays for
-  // Enter-in-the-search-box and for browsers without JS-driven change events.
+  // Changing the year applies immediately; the form's submit handler covers
+  // pressing Enter in the search box.
   const year = els.year();
   if (year) year.addEventListener('change', () => loadData(year.value || ''));
 

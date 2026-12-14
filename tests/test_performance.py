@@ -1,8 +1,8 @@
 """
-Tests for the backend performance changes:
+Tests for backend caching and query behaviour:
 - student profile detail stats are cached (no live API call on repeat visits)
 - a manual refresh writes through to that same cache
-- the consolidated student/stats query returns the same shape as before
+- the combined student/stats query returns the expected shape
 """
 import app.routes as routes_module
 from app.models import Student, StudentStats

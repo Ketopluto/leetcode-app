@@ -133,7 +133,7 @@ def generate_report_for_year(year: int, section: str = None) -> WeeklyReport:
             "name": student.name,
             "leetcode_username": student.leetcode_username,
             "total_solved": total,
-            "weekly_solved": weekly_delta,  # NEW: problems solved this week
+            "weekly_solved": weekly_delta,  # problems solved this week
             "easy": stats.easy_solved if stats else 0,
             "medium": stats.medium_solved if stats else 0,
             "hard": stats.hard_solved if stats else 0,

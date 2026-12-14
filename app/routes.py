@@ -117,9 +117,8 @@ def get_available_year_sections():
 def load_students_with_cached_stats():
     """
     Load all students together with their last-known DB stats in a single
-    outer-joined query, instead of three separate full-table scans
-    (Student.query.all() x2 + StudentStats.query.all()). Each extra round
-    trip costs real latency against a remote Postgres instance.
+    outer-joined query, so the roster costs one round trip against a remote
+    Postgres instance.
     """
     students = []
     student_id_map = {}  # username.lower() -> student_id
@@ -147,8 +146,8 @@ def load_students_with_cached_stats():
     return students, student_id_map, db_stats_map
 
 
-# NOTE: fetch_students_concurrent is now imported from leetcode_api.py
-# which has fallback APIs, circuit breaker, and exponential backoff
+# fetch_students_concurrent comes from leetcode_api.py, which handles
+# fallback sources, the circuit breaker, and exponential backoff.
 
 
 def get_all_stats(cache_ttl=CACHE_TTL, concurrency=CONCURRENCY, timeout_seconds=TIMEOUT_SECONDS):
@@ -345,7 +344,7 @@ def fetch_detailed_leetcode_stats(username):
 
 
 # -----------------------
-# Flask routes (your existing endpoints, adapted to use optimized fetcher)
+# Flask routes
 # -----------------------
 
 @app.route("/")
@@ -701,7 +700,7 @@ def upload_excel():
         db.session.add(upload_log)
         db.session.commit()
 
-        # clear cache — optional: you might want to only clear affected users
+        # Clear the stats cache so the updated roster shows up immediately
         try:
             cache.clear()
         except Exception:
@@ -919,10 +918,9 @@ def admin_sync_batch():
     Sync one slice of the roster and report per-student results.
 
     The client walks the roster by calling this repeatedly with an advancing
-    offset, which buys three things over the single blocking
-    /admin/refresh-stats call:
+    offset. Compared with the single blocking /admin/refresh-stats call:
 
-    1. Each request stays short, so a full-roster sync no longer has to fit
+    1. Each request stays short, so a full-roster sync never has to fit
        inside a serverless function's execution limit (the reason the Vercel
        deployment needs the batched cron endpoint at all).
     2. Batches run one after another instead of opening the whole roster's

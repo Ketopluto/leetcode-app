@@ -496,10 +496,8 @@ tbody tr.is-error td {
 
 /* --------------------------------------------------------------------------
    Sync console
-   The only dark surface in the app, and deliberately so: it reads as an
-   instrument panel while real network work is happening, then collapses
-   back out of the way. Monospace throughout because it is a log of machine
-   work and because it makes the delta column align.
+   Dark, monospace log panel shown only while a sync is running. Monospace
+   keeps the delta column aligned.
    -------------------------------------------------------------------------- */
 .console {
   background: #14161c;
@@ -616,8 +614,7 @@ tbody tr.is-error td {
   color: #9aa3b4;
 }
 
-/* The signature: a live delta column. Green only ever means "solved more
-   since the last sync" - it is data, never decoration. */
+/* Delta column: green means "solved more since the last sync". */
 .console-delta {
   text-align: right;
   font-variant-numeric: tabular-nums;
