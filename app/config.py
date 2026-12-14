@@ -36,9 +36,13 @@ class Config:
     DATABASE_URL = os.environ.get('DATABASE_URL')
     
     if DATABASE_URL:
-        # Production: Use Supabase PostgreSQL
-        if DATABASE_URL.startswith('postgres://'):
-            DATABASE_URL = DATABASE_URL.replace('postgres://', 'postgresql://', 1)
+        # Production: Use Supabase PostgreSQL. Name the psycopg2 driver
+        # explicitly: SQLAlchemy 2.1 changed the default driver for bare
+        # postgresql:// URLs to psycopg (v3), which isn't installed.
+        for prefix in ('postgres://', 'postgresql://'):
+            if DATABASE_URL.startswith(prefix):
+                DATABASE_URL = 'postgresql+psycopg2://' + DATABASE_URL[len(prefix):]
+                break
         SQLALCHEMY_DATABASE_URI = DATABASE_URL
     else:
         # Development: Use SQLite
